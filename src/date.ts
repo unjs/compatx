@@ -105,8 +105,10 @@ function normalizeDate(date: Date | string): Date {
   if (date instanceof Date) {
     return date;
   }
-  if (date === "latest") {
-    return new Date();
+  // "latest" and `YYYY-MM-DD` are UTC dates, but `formatDate` reads the local date
+  if (date === "latest" || /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const utc = date === "latest" ? new Date() : new Date(date);
+    return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
   }
   return new Date(date);
 }
